@@ -477,8 +477,10 @@ COPY --from=builder-target-platform --chown=nextstrain:nextstrain /nextstrain /n
 COPY entrypoint entrypoint-aws-batch drop-privs create-envd delete-envd chdir-workdir /sbin/
 RUN chmod a+rx /sbin/entrypoint* /sbin/drop-privs /sbin/{create,delete}-envd /sbin/chdir-workdir
 
-# Make /nextstrain a global HOME, writable by any UID (like /tmp)
-RUN chmod a+rwXt /nextstrain
+# Make /nextstrain a global HOME, writable by any UID and owned by root (like
+# /tmp).
+RUN chown root:root /nextstrain \
+ && chmod a+rwXt /nextstrain
 ENV HOME=/nextstrain
 
 # Run the final setup as our target user for permissions reasons.
