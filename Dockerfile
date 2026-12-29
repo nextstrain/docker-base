@@ -251,7 +251,7 @@ RUN XX_MARCH=$(xx-info march) \
 # This is in place for Python programs which are not easy to install for a
 # different target platform¹.
 # ¹ https://github.com/pypa/pip/issues/5453
-FROM --platform=$TARGETPLATFORM python:3.11-slim-bookworm AS builder-target-platform
+FROM --platform=$TARGETPLATFORM python:3.13-slim-bookworm AS builder-target-platform
 
 SHELL ["/bin/bash", "-e", "-u", "-o", "pipefail", "-c"]
 
@@ -352,7 +352,7 @@ RUN pip3 install evofr
 # ———————————————————————————————————————————————————————————————————— #
 
 # Now build the final image.
-FROM python:3.11-slim-bookworm AS final
+FROM python:3.13-slim-bookworm AS final
 
 SHELL ["/bin/bash", "-e", "-u", "-o", "pipefail", "-c"]
 
@@ -424,7 +424,7 @@ ENV MAFFT_BINARIES=/usr/local/libexec
 RUN chmod a+rx /usr/local/bin/* /usr/local/libexec/*
 
 # Add installed Python libs
-COPY --from=builder-target-platform /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=builder-target-platform /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
 
 # Add installed Python scripts that we need.
 #
