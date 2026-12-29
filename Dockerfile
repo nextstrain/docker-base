@@ -251,7 +251,7 @@ RUN XX_MARCH=$(xx-info march) \
 # This is in place for Python programs which are not easy to install for a
 # different target platform¹.
 # ¹ https://github.com/pypa/pip/issues/5453
-FROM --platform=$TARGETPLATFORM python:3.11-slim-bookworm AS builder-target-platform
+FROM --platform=$TARGETPLATFORM python:3.13-slim-bookworm AS builder-target-platform
 
 SHELL ["/bin/bash", "-e", "-u", "-o", "pipefail", "-c"]
 
@@ -328,9 +328,14 @@ COPY builder-scripts/ /builder-scripts/
 
 # Fauna
 WORKDIR /nextstrain/fauna
+# uv used to create an isolated virtual environment with Python 3.11 for older
+# dependencies.
+RUN pip3 install uv==0.14.0
+# Installing uv's Python into /nextstrain makes it available in the final image.
+ENV UV_PYTHON_INSTALL_DIR=/nextstrain/fauna/.uv-python
 RUN /builder-scripts/download-repo https://github.com/nextstrain/fauna master . \
- && python3 -m venv .venv \
- && .venv/bin/pip3 install --requirement=requirements.txt
+ && uv venv --managed-python --python 3.11 .venv \
+ && uv pip install --python .venv --requirement=requirements.txt
 
 # Add Treetime
 RUN pip3 install phylo-treetime
@@ -352,7 +357,7 @@ RUN pip3 install evofr
 # ———————————————————————————————————————————————————————————————————— #
 
 # Now build the final image.
-FROM python:3.11-slim-bookworm AS final
+FROM python:3.13-slim-bookworm AS final
 
 SHELL ["/bin/bash", "-e", "-u", "-o", "pipefail", "-c"]
 
@@ -424,7 +429,7 @@ ENV MAFFT_BINARIES=/usr/local/libexec
 RUN chmod a+rx /usr/local/bin/* /usr/local/libexec/*
 
 # Add installed Python libs
-COPY --from=builder-target-platform /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=builder-target-platform /usr/local/lib/python3.13/site-packages/ /usr/local/lib/python3.13/site-packages/
 
 # Add installed Python scripts that we need.
 #
