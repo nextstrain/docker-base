@@ -328,9 +328,14 @@ COPY builder-scripts/ /builder-scripts/
 
 # Fauna
 WORKDIR /nextstrain/fauna
+# uv used to create an isolated virtual environment with Python 3.11 for older
+# dependencies.
+RUN pip3 install uv==0.14.0
+# Installing uv's Python into /nextstrain makes it available in the final image.
+ENV UV_PYTHON_INSTALL_DIR=/nextstrain/fauna/.uv-python
 RUN /builder-scripts/download-repo https://github.com/nextstrain/fauna master . \
- && python3 -m venv .venv \
- && .venv/bin/pip3 install --requirement=requirements.txt
+ && uv venv --managed-python --python 3.11 .venv \
+ && uv pip install --python .venv --requirement=requirements.txt
 
 # Add Treetime
 RUN pip3 install phylo-treetime
